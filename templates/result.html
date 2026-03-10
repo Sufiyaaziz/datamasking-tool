@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Masking Tool - Results</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body class="app-body">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="brand-logo">DM</div>
+        <span class="brand-title">DataMask Pro</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user">&#128100; {{ user }}</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- Page Header -->
+    <div class="page-title-row">
+      <div>
+        <div class="breadcrumb">
+          <a href="{{ url_for('dashboard') }}">&#8592; Dashboard</a>
+          &nbsp;/&nbsp; Results
+        </div>
+        <h1 class="page-title">Masking Results</h1>
+        <p class="page-sub">{{ result.filename }}</p>
+      </div>
+      <a href="{{ url_for('dashboard') }}" class="btn-new">+ Process Another</a>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="summary-strip">
+      <div class="summary-item">
+        <span class="sum-val">{{ result.findings | length }}</span>
+        <span class="sum-label">Items Detected</span>
+      </div>
+      <div class="sum-divider"></div>
+      <div class="summary-item">
+        <span class="sum-val">{{ result.findings | length }}</span>
+        <span class="sum-label">Items Masked</span>
+      </div>
+      <div class="sum-divider"></div>
+      <div class="summary-item">
+        <span class="sum-val green">&#10003;</span>
+        <span class="sum-label">Processing Complete</span>
+      </div>
+    </div>
+
+    <!-- Findings Table -->
+    {% if result.findings %}
+    <div class="card findings-card">
+      <div class="card-head">
+        <h2>Detected Sensitive Data</h2>
+        <span class="count-badge">{{ result.findings | length }} found</span>
+      </div>
+      <div class="table-scroll">
+        <table class="findings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Original Value</th>
+              <th>Masked Value</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for type, original, masked in result.findings %}
+            <tr>
+              <td class="row-num">{{ loop.index }}</td>
+              <td>
+                <span class="type-tag">
+                  {% if 'Name' in type %}&#128100;
+                  {% elif 'Aadhaar' in type %}&#127996;
+                  {% elif 'PAN' in type %}&#127981;
+                  {% elif 'Phone' in type %}&#128241;
+                  {% elif 'Email' in type %}&#128140;
+                  {% else %}&#128274;
+                  {% endif %}
+                  {{ type }}
+                </span>
+              </td>
+              <td><code class="orig-code">{{ original }}</code></td>
+              <td><code class="mask-code">{{ masked }}</code></td>
+              <td><span class="status-ok">&#10003; Masked</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card no-findings">
+      <span class="nf-icon">&#128269;</span>
+      <h3>No sensitive data detected</h3>
+      <p>The OCR engine did not find any Aadhaar, PAN, phone numbers, or emails. Try uploading a clearer image.</p>
+    </div>
+    {% endif %}
+
+    <!-- Text Comparison -->
+    <div class="compare-grid">
+      <div class="card text-card">
+        <div class="card-head">
+          <h2><span class="badge-orig">ORIGINAL</span> Extracted Text</h2>
+          <button class="copy-btn" data-target="rawText">&#128203; Copy</button>
+        </div>
+        <pre id="rawText" class="text-out">{{ result.raw_text }}</pre>
+      </div>
+
+      <div class="card text-card masked-card">
+        <div class="card-head">
+          <h2><span class="badge-mask">MASKED</span> Protected Output</h2>
+          <button class="copy-btn" data-target="maskedText">&#128203; Copy</button>
+        </div>
+        <pre id="maskedText" class="text-out masked-out">{{ result.masked_text }}</pre>
+      </div>
+    </div>
+
+    <!-- Uploaded Image -->
+    <div class="card img-card">
+      <div class="card-head">
+        <h2>Uploaded Document</h2>
+        <span class="file-chip">{{ result.filename }}</span>
+      </div>
+      <div class="img-frame">
+        <img src="{{ url_for('static', filename='../uploads/' + result.filename) }}"
+             alt="Uploaded document"
+             onerror="this.parentElement.innerHTML='<p class=img-err>Image preview not available</p>'"/>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn-process">&#8592; Process Another Document</a>
+      <button class="btn-print" onclick="window.print()">&#128438; Print Report</button>
+    </div>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>initResult();</script>
+</body>
+</html>

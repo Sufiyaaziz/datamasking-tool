@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Masking Tool - Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body class="app-body">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="brand-logo">DM</div>
+        <span class="brand-title">DataMask Pro</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user">&#128100; {{ user }}</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-title-row">
+      <div>
+        <h1 class="page-title">Data Masking Tool</h1>
+        <p class="page-sub">Upload an ID document to extract and mask sensitive information</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span> OCR Engine Ready
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="alert-error mb">&#9888; {{ messages[0] }}</div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="dash-grid">
+
+      <!-- Upload Card -->
+      <div class="card upload-card">
+        <div class="card-head">
+          <h2>Upload Document</h2>
+          <p>Supported formats: PNG, JPG, JPEG, GIF, BMP, WEBP</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('dashboard') }}" enctype="multipart/form-data" id="uploadForm">
+
+          <!-- Drop Zone -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" name="image" accept="image/*" class="file-input" required/>
+            <div class="drop-content" id="dropContent">
+              <div class="drop-icon">&#128444;</div>
+              <p class="drop-title">Drag &amp; Drop your document here</p>
+              <p class="drop-sub">or click to browse files</p>
+              <span class="browse-label">Choose File</span>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="preview-box" id="previewBox" style="display:none;">
+            <div class="preview-top">
+              <span>&#128247; Preview</span>
+              <button type="button" id="removeBtn" class="remove-btn">&#10005; Remove</button>
+            </div>
+            <img id="previewImg" src="" alt="Preview"/>
+            <p class="file-info" id="fileInfo"></p>
+          </div>
+
+          <!-- Document Type -->
+          <div class="doc-type-row">
+            <label class="doc-type-label">Document Type</label>
+            <div class="doc-types">
+              <label class="doc-chip" id="chip-aadhaar">
+                <input type="radio" name="doc_type" value="aadhaar" checked/> &#127996; Aadhaar Card
+              </label>
+              <label class="doc-chip" id="chip-pan">
+                <input type="radio" name="doc_type" value="pan"/> &#127981; PAN Card
+              </label>
+              <label class="doc-chip" id="chip-other">
+                <input type="radio" name="doc_type" value="other"/> &#128196; Other ID
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-process" id="processBtn" disabled>
+            &#9881; Process &amp; Mask Document
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="info-col">
+
+        <div class="card info-card">
+          <h3 class="info-heading">What Gets Masked?</h3>
+          <ul class="mask-list">
+            <li>
+              <span class="micon">&#128100;</span>
+              <div>
+                <strong>Name</strong>
+                <code>R*** S***</code>
+              </div>
+            </li>
+            <li>
+              <span class="micon">&#127996;</span>
+              <div>
+                <strong>Aadhaar Number</strong>
+                <code>XXXX XXXX 1234</code>
+              </div>
+            </li>
+            <li>
+              <span class="micon">&#127981;</span>
+              <div>
+                <strong>PAN Number</strong>
+                <code>XXXXX1234X</code>
+              </div>
+            </li>
+            <li>
+              <span class="micon">&#128241;</span>
+              <div>
+                <strong>Phone Number</strong>
+                <code>XXXXXXXX90</code>
+              </div>
+            </li>
+            <li>
+              <span class="micon">&#128140;</span>
+              <div>
+                <strong>Email Address</strong>
+                <code>a****@domain.com</code>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card tips-card">
+          <h3 class="info-heading">Tips for Best Results</h3>
+          <ul class="tips-list">
+            <li>&#10148; Use high resolution images</li>
+            <li>&#10148; Ensure text is clear and not blurry</li>
+            <li>&#10148; Crop to the document area only</li>
+            <li>&#10148; Avoid glare on laminated cards</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <p>Processing document...</p>
+        <span>Extracting and masking data</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>initDashboard();</script>
+</body>
+</html>

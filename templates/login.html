@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Masking Tool - Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body class="auth-body">
+
+  <div class="auth-wrapper">
+    <!-- Left Panel -->
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="brand-logo">DM</div>
+        <span class="brand-title">DataMask Pro</span>
+      </div>
+      <div class="auth-info">
+        <h1>Secure Your<br/><span class="highlight">Sensitive Data</span></h1>
+        <p>Upload any ID document. Our OCR engine automatically detects and masks Aadhaar, PAN, phone numbers, emails and more.</p>
+      </div>
+      <div class="auth-features">
+        <div class="feature-item">
+          <span class="feature-icon">&#128269;</span>
+          <span>OCR Text Extraction</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">&#128274;</span>
+          <span>Auto Data Masking</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">&#128203;</span>
+          <span>Detailed Audit Report</span>
+        </div>
+      </div>
+      <div class="demo-box">
+        <p class="demo-label">Demo Credentials</p>
+        <p class="demo-cred"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ddbcb9b0b4b39db0bcaeb6adafb2f3beb2b0">[email&#160;protected]</a> &nbsp;/&nbsp; password123</p>
+      </div>
+    </div>
+
+    <!-- Right Panel: Login Form -->
+    <div class="auth-right">
+      <div class="login-card">
+        <h2>Welcome Back</h2>
+        <p class="login-sub">Sign in to your account</p>
+
+        {% if error %}
+        <div class="alert-error" id="alertBox">
+          &#9888; {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}" id="loginForm" novalidate>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required/>
+            <span class="err-msg" id="emailErr"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="password" name="password" placeholder="Enter your password" required/>
+              <button type="button" id="togglePw" class="eye-btn" title="Show/Hide">&#128065;</button>
+            </div>
+            <span class="err-msg" id="passwordErr"></span>
+          </div>
+
+          <button type="submit" class="btn-login" id="loginBtn">Login &rarr;</button>
+        </form>
+      </div>
+    </div>
+  </div>
